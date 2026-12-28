@@ -49,10 +49,26 @@ jobs:
           echo "VERSION_NAME=$VERSION_NAME" >> version.properties
           echo "Building version $VERSION_NAME (code $VERSION_CODE)"
 
+      - name: Verify Gradle project
+        run: |
+          if [ ! -f ./settings.gradle ] && [ ! -f ./settings.gradle.kts ] && [ ! -f ./build.gradle ] && [ ! -f ./build.gradle.kts ]; then
+            echo "Error: No Gradle build files (settings.gradle[.kts] or build.gradle[.kts]) found in repository root."
+            exit 1
+          fi
+
       - name: Build Debug APK
         run: |
-          chmod +x gradlew
-          ./gradlew assembleDebug -PversionCode=${{ steps.version.outputs.code }} -PversionName=${{ steps.version.outputs.name }}
+          if [ -x ./gradlew ]; then
+            ./gradlew assembleDebug -PversionCode=${{ steps.version.outputs.code }} -PversionName=${{ steps.version.outputs.name }}
+          elif [ -f ./gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug -PversionCode=${{ steps.version.outputs.code }} -PversionName=${{ steps.version.outputs.name }}
+          elif command -v gradle >/dev/null 2>&1; then
+            gradle assembleDebug -PversionCode=${{ steps.version.outputs.code }} -PversionName=${{ steps.version.outputs.name }}
+          else
+            echo "Error: No gradlew wrapper or system gradle found."
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4

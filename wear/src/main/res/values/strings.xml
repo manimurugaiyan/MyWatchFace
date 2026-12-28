@@ -1,1 +1,12 @@
-
+<resources>
+<string name="aod_color">AOD color</string>
+<string name="aod_brightness">AOD brightness</string>
+<string name="c_white">White</string>
+<string name="c_blue">Ice blue</string>
+<string name="c_green">Mint</string>
+<string name="c_amber">Amber</string>
+<string name="c_red">Red</string>
+<string name="b_0">High</string>
+<string name="b_1">Medium</string>
+<string name="b_2">Low</string>
+</resources>

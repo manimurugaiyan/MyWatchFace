@@ -1,1 +1,73 @@
+name: Build MyWatchFace
 
+on:
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name (leave blank to auto-use 1.0.<run_number>)'
+        required: false
+        default: ''
+      create_release:
+        description: 'Create GitHub Release for this build'
+        type: boolean
+        required: false
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Compute version
+        id: version
+        run: |
+          VERSION_CODE=${{ github.run_number }}
+          INPUT_NAME="${{ github.event.inputs.version_name }}"
+          if [ -n "$INPUT_NAME" ]; then
+            VERSION_NAME="$INPUT_NAME"
+          else
+            VERSION_NAME="1.0.${VERSION_CODE}"
+          fi
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "VERSION_CODE=$VERSION_CODE" > version.properties
+          echo "VERSION_NAME=$VERSION_NAME" >> version.properties
+          echo "Building version $VERSION_NAME (code $VERSION_CODE)"
+
+      - name: Build Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug -PversionCode=${{ steps.version.outputs.code }} -PversionName=${{ steps.version.outputs.name }}
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyWatchFace-v${{ steps.version.outputs.name }}
+          path: '**/build/outputs/apk/**/*.apk'
+
+      - name: Create GitHub Release
+        if: ${{ github.event.inputs.create_release == 'true' }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.version.outputs.name }}
+          name: MyWatchFace v${{ steps.version.outputs.name }}
+          body: |
+            Manual build #${{ steps.version.outputs.code }}
+            - Version Name: ${{ steps.version.outputs.name }}
+            - Version Code: ${{ steps.version.outputs.code }}
+          files: '**/build/outputs/apk/**/*.apk'

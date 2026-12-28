@@ -1,7 +1,11 @@
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
+
+val versionCodeProp = (project.findProperty("versionCode") as String?)?.toIntOrNull() ?: 1
+val versionNameProp = (project.findProperty("versionName") as String?) ?: "1.0.$versionCodeProp"
 
 android {
     namespace = "com.custom.analoginfoboard.companion"
@@ -11,16 +15,12 @@ android {
         applicationId = "com.custom.analoginfoboard"
         minSdk = 28
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = versionCodeProp
+        versionName = versionNameProp
     }
 
     buildFeatures {
         compose = true
-    }
-
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.14"
     }
 
     compileOptions {

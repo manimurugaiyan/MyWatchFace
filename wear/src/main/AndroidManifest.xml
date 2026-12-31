@@ -12,6 +12,10 @@
         android:hasCode="false">
 
         <meta-data
+            android:name="com.google.android.wearable.standalone"
+            android:value="true" />
+
+        <meta-data
             android:name="com.google.android.wearable.watchface.format.version"
             android:value="2" />
 

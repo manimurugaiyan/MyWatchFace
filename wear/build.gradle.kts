@@ -18,8 +18,14 @@ android {
     }
 
     buildTypes {
+        // Watch Face Format APKs must be code-free: R8 strips the generated classes.dex
+        debug {
+            isMinifyEnabled = true
+            isShrinkResources = false
+        }
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = false
         }
     }
 }

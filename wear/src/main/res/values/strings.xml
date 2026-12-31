@@ -9,4 +9,10 @@
 <string name="b_0">High</string>
 <string name="b_1">Medium</string>
 <string name="b_2">Low</string>
+<string name="c_orange">Orange</string>
+<string name="c_olive">Olive</string>
+<string name="c_teal">Teal</string>
+<string name="c_indigo">Indigo</string>
+<string name="c_purple">Purple</string>
+<string name="c_pink">Pink</string>
 </resources>
